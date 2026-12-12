@@ -9,7 +9,7 @@ import {
 } from './api'
 
 const MODEL_COLORS = { 
-  Ensemble: '#6A1B9A',          // Purple (Matches AOWE below)
+  Ensemble: '#6A1B9A',          // Purple (AOWE)
   AdaBoost: '#2E7D32',          // Green
   'Custom VAE-Boost': '#1565C0', // Blue
   'Custom MLTE': '#C62828',     // Red
@@ -216,7 +216,8 @@ function Result({ result }) {
     for (let y = forecast_start; y <= forecast_end; y += 1) chartData.push({ year: y, Forecast: prediction })
   }
 
-  const modelOrder = ['Ensemble', 'Custom VAE-Boost', 'Custom MLTE', 'AdaBoost'];
+  // Added Persistence to the bottom of the list
+  const modelOrder = ['Ensemble', 'Custom VAE-Boost', 'Custom MLTE', 'AdaBoost', 'Persistence'];
   const bars = Object.entries(all_predictions)
     .map(([key, value]) => {
       let name = key;
@@ -244,7 +245,7 @@ function Result({ result }) {
         </div>
         <div>
           <h3>All models, same data</h3>
-          <ResponsiveContainer width="100%" height={150}>
+          <ResponsiveContainer width="100%" height={180}>
             <BarChart data={bars} layout="vertical" margin={{ left: 10, right: 40 }}>
               <XAxis type="number" hide domain={[0, 'dataMax + 1']} />
               <YAxis type="category" dataKey="name" width={130} tickLine={false} axisLine={false} />
@@ -293,7 +294,7 @@ function Benchmark({ info }) {
       <p className="hint">
         Out-of-sample R² from strict temporal cross-validation (zero data leakage). 
         The classical Persistence benchmark dominates. Our custom architectures (VAE-Boost, MLTE, AOWE) were rigorously tested, 
-        confirming that increased architectural complexity can't beat persistence for predictive gains on limited data.
+        confirming that increased architectural complexity does not yield predictive gains for 5-year targets on limited annual data.
       </p>
       
       <div className="grid2">
