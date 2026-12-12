@@ -1,0 +1,26 @@
+{
+  "aowe_top2": {
+    "members": [
+      "AdaBoost",
+      "VAE-Boost"
+    ],
+    "weights": [
+      0.498,
+      0.502
+    ],
+    "test_r2": 0.4533
+  },
+  "aowe_drop_et": {
+    "members": [
+      "Gradient Boosting",
+      "AdaBoost",
+      "VAE-Boost"
+    ],
+    "weights": [
+      0.306,
+      0.346,
+      0.349
+    ],
+    "test_r2": 0.4441
+  }
+}

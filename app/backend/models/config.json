@@ -1,0 +1,16 @@
+{
+  "features": [
+    "infl",
+    "rGDP_pc",
+    "unemp",
+    "govdebt_GDP",
+    "CA_GDP",
+    "USDfx",
+    "REER",
+    "pop"
+  ],
+  "window": 10,
+  "persistence_K": 5,
+  "persistence_offset": 1,
+  "train_end": 2010
+}
