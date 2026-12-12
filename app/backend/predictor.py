@@ -24,15 +24,15 @@ load_errors = {}
 class InputError(Exception):
     pass
 
-# --- PyTorch VAE Architecture (FIXED to match Colab model) ---
+# --- PyTorch VAE Architecture ---
 class VAE_Encoder(nn.Module):
     def __init__(self, input_dim):
         super().__init__()
         self.fc1 = nn.Linear(input_dim, 64)
         self.fc_mu = nn.Linear(64, 16)
-        self.fc_lv = nn.Linear(64, 16)      # FIXED: renamed from fc_logvar
-        self.fc2 = nn.Linear(16, 64)        # FIXED: decoder layer added
-        self.fc3 = nn.Linear(64, input_dim) # FIXED: decoder layer added
+        self.fc_lv = nn.Linear(64, 16)
+        self.fc2 = nn.Linear(16, 64)
+        self.fc3 = nn.Linear(64, input_dim)
         self.relu = nn.ReLU()
         
     def forward(self, x):
@@ -63,7 +63,8 @@ def load_models():
         vae_enc.eval()
         models['VAE_Encoder'] = vae_enc
         
-        available_models_list = ['Ensemble', 'AdaBoost', 'Custom MLTE', 'Custom VAE-Boost']
+        # Added Persistence to available models
+        available_models_list = ['Ensemble', 'AdaBoost', 'Custom MLTE', 'Custom VAE-Boost', 'Persistence']
         print("✅ Models loaded successfully.")
         
     except Exception as e:
@@ -77,7 +78,8 @@ MODEL_LABELS = {
     "Ensemble": "Proposed AOWE Ensemble",
     "AdaBoost": "AdaBoost",
     "Custom MLTE": "Custom MLTE",
-    "Custom VAE-Boost": "Custom VAE-Boost"
+    "Custom VAE-Boost": "Custom VAE-Boost",
+    "Persistence": "Persistence (Baseline)"
 }
 
 # --- Preprocess Data ---
@@ -105,6 +107,10 @@ def predict_all(window_data):
     preds_scaled = {}
     
     try:
+        # 0. Persistence Calculation (Average of last 5 years)
+        recent_infl = window_data['df']['infl'].tail(5).values
+        persistence_val = float(np.mean(recent_infl))
+
         # 1. Base Models
         preds_scaled['AdaBoost'] = models['AdaBoost'].predict(X_flat)[0]
         preds_scaled['Custom MLTE'] = models['Custom MLTE'].predict(X_flat)[0]
@@ -120,11 +126,10 @@ def predict_all(window_data):
         # 3. Custom VAE-Boost
         preds_scaled['Custom VAE-Boost'] = models['Custom VAE-Boost'].predict(X_hybrid)[0]
         
-        # 4. Ensemble (UPDATED to read new nested JSON)
+        # 4. Ensemble
         ensemble_pred = 0
         ew = preprocessors['ensemble_weights']
         
-        # Handle both old flat format and new nested format
         if 'aowe_top2' in ew:
             members = ew['aowe_top2']['members']
             weights = ew['aowe_top2']['weights']
@@ -133,7 +138,6 @@ def predict_all(window_data):
             weights = list(ew.values())
             
         for name, weight in zip(members, weights):
-            # Map new names to backend keys
             if name == 'VAE-Boost': name = 'Custom VAE-Boost'
             if name == 'AdaBoost': name = 'AdaBoost'
             if name == 'MLTE': name = 'Custom MLTE'
@@ -141,7 +145,7 @@ def predict_all(window_data):
             if name in preds_scaled:
                 ensemble_pred += weight * preds_scaled[name]
         
-        # 5. Inverse Transform (UPDATED to read 'lo' and 'hi')
+        # 5. Inverse Transform
         def inverse(pred):
             log_p = preprocessors['scaler_y'].inverse_transform([[pred]])[0][0]
             shift = preprocessors['target_params'].get('shift', 1.0)
@@ -152,6 +156,9 @@ def predict_all(window_data):
         
         final_preds = {k: round(float(inverse(v)), 2) for k, v in preds_scaled.items()}
         final_preds['Ensemble'] = round(float(inverse(ensemble_pred)), 2)
+        
+        # Add Persistence to final results
+        final_preds['Persistence'] = round(float(persistence_val), 2)
         
         return final_preds
         
