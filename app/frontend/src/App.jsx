@@ -9,19 +9,24 @@ import {
 } from './api'
 
 const MODEL_COLORS = { 
-  Ensemble: '#38a169',          // Green
-  AdaBoost: '#3182ce',          // Blue
-  'Custom VAE-Boost': '#dd6b20', // Orange
-  'Custom MLTE': '#805ad5',     // Purple
-  Persistence: '#e53e3e'        // Red (Baseline)
+  Ensemble: '#6A1B9A',          // Purple (Matches AOWE below)
+  AdaBoost: '#2E7D32',          // Green
+  'Custom VAE-Boost': '#1565C0', // Blue
+  'Custom MLTE': '#C62828',     // Red
+  Persistence: '#D4A017'        // Gold (Baseline)
 }
 
 const STUDY_COLORS = { 
-  'Proposed AOWE Ensemble': MODEL_COLORS.Ensemble,
-  'AdaBoost': MODEL_COLORS.AdaBoost,
-  'Custom VAE-Boost': MODEL_COLORS['Custom VAE-Boost'],
-  'Custom MLTE': MODEL_COLORS['Custom MLTE'],
-  'Persistence': MODEL_COLORS.Persistence
+  'Proposed AOWE Ensemble': '#6A1B9A',
+  'AdaBoost': '#2E7D32',
+  'Custom VAE-Boost': '#1565C0',
+  'Custom MLTE': '#C62828',
+  'Persistence': '#D4A017',
+  'Gradient Boosting': '#78909C',
+  'XGBoost': '#90A4AE',
+  'Bagging': '#B0BEC5',
+  'Random Forest': '#CFD8DC',
+  'Extra Trees': '#A1887F'
 }
 
 const COUNTRY = { USA: 'United States', GBR: 'United Kingdom', IND: 'India' }
@@ -286,19 +291,20 @@ function Benchmark({ info }) {
       <h2>Study results · model comparison</h2>
       
       <p className="hint">
-        Out-of-sample R² from strict temporal cross-validation (no data leakage). 
-        The classical Persistence benchmark dominates, while our proposed AOWE Ensemble and Custom Models provide highly stable and competitive forecasts.
+        Out-of-sample R² from strict temporal cross-validation (zero data leakage). 
+        The classical Persistence benchmark dominates. Our custom architectures (VAE-Boost, MLTE, AOWE) were rigorously tested, 
+        confirming that increased architectural complexity does not yield predictive gains for 5-year targets on limited annual data.
       </p>
       
       <div className="grid2">
-        <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={rows} layout="vertical" margin={{ left: 20, right: 30 }}>
+        <ResponsiveContainer width="100%" height={380}>
+          <BarChart data={rows} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" opacity={0.3} horizontal={false} />
-            <XAxis type="number" domain={[-0.8, 0.6]} />
-            <YAxis type="category" dataKey="Model" width={140} tickLine={false} />
+            <XAxis type="number" domain={[0, 0.55]} />
+            <YAxis type="category" dataKey="Model" width={160} tickLine={false} fontSize={12} />
             <Tooltip formatter={(v) => fmt(v, 3)} cursor={{ fill: 'rgba(128,128,128,.12)' }} />
             <Bar dataKey="Mean R²" radius={4} isAnimationActive={false}>
-              {rows.map((r) => <Cell key={r.Model} fill={STUDY_COLORS[r.Model] ?? '#718096'} />)}
+              {rows.map((r) => <Cell key={r.Model} fill={STUDY_COLORS[r.Model] || '#718096'} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
