@@ -293,7 +293,7 @@ function Benchmark({ info }) {
       <p className="hint">
         Out-of-sample R² from strict temporal cross-validation (zero data leakage). 
         The classical Persistence benchmark dominates. Our custom architectures (VAE-Boost, MLTE, AOWE) were rigorously tested, 
-        confirming that increased architectural complexity does not yield predictive gains for 5-year targets on limited annual data.
+        confirming that increased architectural complexity can't beat persistence for predictive gains on limited data.
       </p>
       
       <div className="grid2">
