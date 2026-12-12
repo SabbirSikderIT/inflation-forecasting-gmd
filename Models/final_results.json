@@ -1,0 +1,24 @@
+{
+  "test_set": "2016\u20132020 origins, n=260",
+  "benchmark": "Persistence (K=5, t\u22125..t\u22121)",
+  "finding": "No method beats persistence",
+  "scores": {
+    "Persistence": 0.5011,
+    "AdaBoost": 0.4678,
+    "AOWE_top2": 0.4533,
+    "AOWE_drop_ET": 0.4441,
+    "VAE_Boost": 0.438,
+    "Gradient_Boosting": 0.411,
+    "AOWE_current": 0.4013,
+    "XGBoost": 0.3917,
+    "Bagging": 0.3555,
+    "Random_Forest": 0.3391,
+    "Extra_Trees": 0.2583,
+    "MLTE_chrono": 0.2105
+  },
+  "dm_p_values": {
+    "AdaBoost": 0.7994,
+    "VAE-Boost": 0.6106,
+    "Extra Trees": 0.1153
+  }
+}
