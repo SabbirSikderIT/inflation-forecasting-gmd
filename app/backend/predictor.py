@@ -24,17 +24,20 @@ load_errors = {}
 class InputError(Exception):
     pass
 
-# --- PyTorch VAE Architecture (UPDATED to match new Colab model) ---
+# --- PyTorch VAE Architecture (FIXED to match Colab model) ---
 class VAE_Encoder(nn.Module):
     def __init__(self, input_dim):
         super().__init__()
-        self.fc1 = nn.Linear(input_dim, 64) # NEW: 64 hidden units
+        self.fc1 = nn.Linear(input_dim, 64)
         self.fc_mu = nn.Linear(64, 16)
-        self.fc_logvar = nn.Linear(64, 16)
+        self.fc_lv = nn.Linear(64, 16)      # FIXED: renamed from fc_logvar
+        self.fc2 = nn.Linear(16, 64)        # FIXED: decoder layer added
+        self.fc3 = nn.Linear(64, input_dim) # FIXED: decoder layer added
         self.relu = nn.ReLU()
+        
     def forward(self, x):
         h = self.relu(self.fc1(x))
-        return self.fc_mu(h), self.fc_logvar(h)
+        return self.fc_mu(h), self.fc_lv(h)
 
 # --- Load Models ---
 def load_models():
