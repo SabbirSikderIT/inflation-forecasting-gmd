@@ -24,13 +24,13 @@ load_errors = {}
 class InputError(Exception):
     pass
 
-# --- PyTorch VAE Architecture ---
+# --- PyTorch VAE Architecture (UPDATED to match new Colab model) ---
 class VAE_Encoder(nn.Module):
     def __init__(self, input_dim):
         super().__init__()
-        self.fc1 = nn.Linear(input_dim, 32)
-        self.fc_mu = nn.Linear(32, 16)
-        self.fc_logvar = nn.Linear(32, 16)
+        self.fc1 = nn.Linear(input_dim, 64) # NEW: 64 hidden units
+        self.fc_mu = nn.Linear(64, 16)
+        self.fc_logvar = nn.Linear(64, 16)
         self.relu = nn.ReLU()
     def forward(self, x):
         h = self.relu(self.fc1(x))
@@ -117,17 +117,35 @@ def predict_all(window_data):
         # 3. Custom VAE-Boost
         preds_scaled['Custom VAE-Boost'] = models['Custom VAE-Boost'].predict(X_hybrid)[0]
         
-        # 4. Ensemble
+        # 4. Ensemble (UPDATED to read new nested JSON)
         ensemble_pred = 0
-        for name, weight in preprocessors['ensemble_weights'].items():
+        ew = preprocessors['ensemble_weights']
+        
+        # Handle both old flat format and new nested format
+        if 'aowe_top2' in ew:
+            members = ew['aowe_top2']['members']
+            weights = ew['aowe_top2']['weights']
+        else:
+            members = list(ew.keys())
+            weights = list(ew.values())
+            
+        for name, weight in zip(members, weights):
+            # Map new names to backend keys
+            if name == 'VAE-Boost': name = 'Custom VAE-Boost'
+            if name == 'AdaBoost': name = 'AdaBoost'
+            if name == 'MLTE': name = 'Custom MLTE'
+            
             if name in preds_scaled:
                 ensemble_pred += weight * preds_scaled[name]
         
-        # 5. Inverse Transform
+        # 5. Inverse Transform (UPDATED to read 'lo' and 'hi')
         def inverse(pred):
             log_p = preprocessors['scaler_y'].inverse_transform([[pred]])[0][0]
-            real_p = np.exp(log_p) - preprocessors['target_params']['shift']
-            return np.clip(real_p, preprocessors['target_params']['t_lower'], preprocessors['target_params']['t_upper'])
+            shift = preprocessors['target_params'].get('shift', 1.0)
+            lo = preprocessors['target_params'].get('lo', 0.0)
+            hi = preprocessors['target_params'].get('hi', 100.0)
+            real_p = np.exp(log_p) - shift
+            return np.clip(real_p, lo, hi)
         
         final_preds = {k: round(float(inverse(v)), 2) for k, v in preds_scaled.items()}
         final_preds['Ensemble'] = round(float(inverse(ensemble_pred)), 2)
