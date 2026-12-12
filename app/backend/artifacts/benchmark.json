@@ -6,37 +6,37 @@
   "results": [
     {
       "Model": "Persistence",
-      "Fold 1 R²": 0.501,
-      "Fold 2 R²": 0.501,
+      "Fold 1 R²": 0.5011,
+      "Fold 2 R²": 0.5011,
       "Mean R²": 0.5011,
       "Std R²": 0.000
     },
     {
       "Model": "AdaBoost",
-      "Fold 1 R²": 0.468,
-      "Fold 2 R²": 0.468,
-      "Mean R²": 0.4678,
+      "Fold 1 R²": 0.4695,
+      "Fold 2 R²": 0.4695,
+      "Mean R²": 0.4695,
+      "Std R²": 0.0105
+    },
+    {
+      "Model": "Proposed AOWE Ensemble",
+      "Fold 1 R²": 0.4533,
+      "Fold 2 R²": 0.4533,
+      "Mean R²": 0.4533,
       "Std R²": 0.000
     },
     {
       "Model": "Custom VAE-Boost",
-      "Fold 1 R²": 0.451,
-      "Fold 2 R²": 0.451,
-      "Mean R²": 0.4508,
-      "Std R²": 0.000
-    },
-    {
-      "Model": "Proposed AOWE Ensemble",
-      "Fold 1 R²": 0.436,
-      "Fold 2 R²": 0.436,
-      "Mean R²": 0.4358,
-      "Std R²": 0.000
+      "Fold 1 R²": 0.4401,
+      "Fold 2 R²": 0.4401,
+      "Mean R²": 0.4401,
+      "Std R²": 0.0069
     },
     {
       "Model": "Custom MLTE",
-      "Fold 1 R²": 0.415,
-      "Fold 2 R²": 0.415,
-      "Mean R²": 0.4149,
+      "Fold 1 R²": 0.2105,
+      "Fold 2 R²": 0.2105,
+      "Mean R²": 0.2105,
       "Std R²": 0.000
     }
   ]
